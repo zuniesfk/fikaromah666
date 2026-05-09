@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Friend Wishes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:    #3d2c2c;
+      --bg:     #fdf0f3;
+      --blush:  #fce4ec;
+      --petal:  #f8bbd0;
+      --accent: #e91e8c;
+      --accent2:#f06292;
+      --muted:  #b07080;
+      --card:   #ffffff;
+      --border: #f4ccd8;
+      --radius: 16px;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 40px 16px;
+    }
+
+    /* soft radial glow */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 80% 10%, #fce4ec88 0%, transparent 70%),
+                  radial-gradient(ellipse 50% 40% at 10% 90%, #f8bbd044 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      max-width: 640px;
+      margin: 0 auto;
+      z-index: 1;
+    }
+
+    /* ─── Header ─── */
+    .page-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .page-title span { color: var(--accent2); }
+    .page-subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 300;
+      margin-bottom: 32px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ─── Form Card ─── */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      margin-bottom: 36px;
+      box-shadow: 0 2px 20px rgba(233,30,140,0.06);
+      animation: slideUp 0.5s ease both;
+    }
+
+    .form-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+      color: var(--ink);
+    }
+    .form-title::before {
+      content: '✦';
+      font-size: 0.75rem;
+      color: var(--accent2);
+    }
+
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.92rem;
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      resize: none;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(240,98,146,0.12);
+    }
+    textarea { min-height: 100px; line-height: 1.6; }
+
+    .btn-kirim {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--accent2), #ec407a);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: opacity 0.2s, transform 0.15s;
+      box-shadow: 0 3px 14px rgba(240,98,146,0.3);
+    }
+    .btn-kirim:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-kirim:active { transform: translateY(0); }
+    .btn-kirim svg { width: 15px; height: 15px; }
+
+    /* ─── Comment List ─── */
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .comment-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .comment {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 2px 12px rgba(233,30,140,0.04);
+      animation: slideUp 0.4s ease both;
+    }
+    .comment:nth-child(2) { animation-delay: 0.05s; }
+    .comment:nth-child(3) { animation-delay: 0.10s; }
+
+    .comment-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--petal), var(--blush));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent2);
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .comment-meta { flex: 1; }
+    .comment-name {
+      font-weight: 500;
+      font-size: 0.88rem;
+    }
+    .comment-time {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    .comment-body {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #5a3a42;
+      margin-bottom: 12px;
+    }
+
+    /* Reply toggle */
+    .btn-reply {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .btn-reply:hover { border-color: var(--accent2); color: var(--accent2); background: var(--blush); }
+    .btn-reply svg { width: 12px; height: 12px; }
+
+    /* Reply Box */
+    .reply-box {
+      margin-top: 14px;
+      background: var(--blush);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 14px;
+      display: none;
+    }
+    .reply-box.open { display: block; animation: fadeIn 0.25s ease; }
+
+    .reply-box input[type="text"] {
+      background: #fff;
+      margin-bottom: 10px;
+    }
+    .reply-box textarea { background: #fff; min-height: 72px; margin-bottom: 10px; }
+
+    .reply-actions { display: flex; gap: 8px; }
+    .btn-send-reply {
+      background: linear-gradient(135deg, var(--accent2), #ec407a);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      box-shadow: 0 2px 8px rgba(240,98,146,0.25);
+    }
+    .btn-send-reply:hover { opacity: 0.85; }
+    .btn-cancel-reply {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .btn-cancel-reply:hover { border-color: var(--muted); }
+
+    /* Nested replies */
+    .replies {
+      margin-top: 12px;
+      padding-left: 16px;
+      border-left: 2px solid var(--petal);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .reply-item {
+      display: flex; gap: 10px;
+    }
+    .reply-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--petal), var(--blush));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent2);
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .reply-content {}
+    .reply-name { font-weight: 500; font-size: 0.82rem; }
+    .reply-text { font-size: 0.84rem; color: #7a4a55; line-height: 1.55; margin-top: 2px; }
+
+    /* ─── Animations ─── */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 28px 0;
+      font-weight: 300;
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <h1 class="page-title">Friend <span>Wishes</span></h1>
+  <p class="page-subtitle">Leave a sweet message for your friends ✿</p>
+
+  <!-- ── Form Komentar Baru ── -->
+  <div class="form-card">
+    <div class="form-title">Write a Wish</div>
+
+    <div class="field">
+      <label>Nama</label>
+      <input type="text" id="main-nama" placeholder="Your name…" />
+    </div>
+    <div class="field">
+      <label>Ucapan / Wish</label>
+      <textarea id="main-ucapan" placeholder="Write your wish or message here…"></textarea>
+    </div>
+
+    <button class="btn-kirim" onclick="kirimKomentar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+      Kirim
+    </button>
+  </div>
+
+  <!-- ── Daftar Komentar ── -->
+  <div class="section-label">Recent Wishes</div>
+  <div class="comment-list" id="comment-list">
+
+    <!-- Contoh komentar bawaan -->
+    <div class="comment" data-id="c1">
+      <div class="comment-header">
+        <div class="avatar">S</div>
+        <div class="comment-meta">
+          <div class="comment-name">Siti Rahayu</div>
+          <div class="comment-time">2 jam yang lalu</div>
+        </div>
+      </div>
+      <div class="comment-body">Artikel ini sangat membantu! Terima kasih sudah berbagi informasi yang bermanfaat. 🙏</div>
+      <button class="btn-reply" onclick="toggleReply('c1')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>
+        </svg>
+        Balas
+      </button>
+      <div class="reply-box" id="reply-c1">
+        <input type="text" placeholder="Your name…" class="reply-name-input" />
+        <textarea placeholder="Write your reply…" class="reply-text-input"></textarea>
+        <div class="reply-actions">
+          <button class="btn-send-reply" onclick="kirimBalasan('c1')">Send Reply</button>
+          <button class="btn-cancel-reply" onclick="toggleReply('c1')">Cancel</button>
+        </div>
+      </div>
+      <div class="replies" id="replies-c1"></div>
+    </div>
+
+    <div class="comment" data-id="c2">
+      <div class="comment-header">
+        <div class="avatar">B</div>
+        <div class="comment-meta">
+          <div class="comment-name">Budi Santoso</div>
+          <div class="comment-time">5 jam yang lalu</div>
+        </div>
+      </div>
+      <div class="comment-body">Setuju sekali! Semoga konten seperti ini terus ada. Ditunggu tulisan berikutnya.</div>
+      <button class="btn-reply" onclick="toggleReply('c2')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>
+        </svg>
+        Balas
+      </button>
+      <div class="reply-box" id="reply-c2">
+        <input type="text" placeholder="Your name…" class="reply-name-input" />
+        <textarea placeholder="Write your reply…" class="reply-text-input"></textarea>
+        <div class="reply-actions">
+          <button class="btn-send-reply" onclick="kirimBalasan('c2')">Send Reply</button>
+          <button class="btn-cancel-reply" onclick="toggleReply('c2')">Cancel</button>
+        </div>
+      </div>
+      <div class="replies" id="replies-c2"></div>
+    </div>
+
+  </div><!-- /comment-list -->
+</div><!-- /wrapper -->
+
+<script>
+  let commentCount = 2;
+
+  /* Toggle reply box */
+  function toggleReply(id) {
+    const box = document.getElementById('reply-' + id);
+    box.classList.toggle('open');
+    if (box.classList.contains('open')) {
+      box.querySelector('.reply-name-input').focus();
+    }
+  }
+
+  /* Kirim komentar baru */
+  function kirimKomentar() {
+    const nama   = document.getElementById('main-nama').value.trim();
+    const ucapan = document.getElementById('main-ucapan').value.trim();
+
+    if (!nama || !ucapan) {
+      alert('Please fill in your name and wish first.');
+      return;
+    }
+
+    commentCount++;
+    const id = 'c' + commentCount;
+    const inisial = nama.charAt(0).toUpperCase();
+
+    const html = `
+      <div class="comment" data-id="${id}">
+        <div class="comment-header">
+          <div class="avatar">${inisial}</div>
+          <div class="comment-meta">
+            <div class="comment-name">${escHtml(nama)}</div>
+            <div class="comment-time">Just now</div>
+          </div>
+        </div>
+        <div class="comment-body">${escHtml(ucapan)}</div>
+        <button class="btn-reply" onclick="toggleReply('${id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>
+          </svg>
+          Balas
+        </button>
+        <div class="reply-box" id="reply-${id}">
+          <input type="text" placeholder="Your name…" class="reply-name-input" />
+          <textarea placeholder="Write your reply…" class="reply-text-input"></textarea>
+          <div class="reply-actions">
+            <button class="btn-send-reply" onclick="kirimBalasan('${id}')">Send Reply</button>
+            <button class="btn-cancel-reply" onclick="toggleReply('${id}')">Cancel</button>
+          </div>
+        </div>
+        <div class="replies" id="replies-${id}"></div>
+      </div>`;
+
+    const list = document.getElementById('comment-list');
+    list.insertAdjacentHTML('afterbegin', html);
+
+    document.getElementById('main-nama').value = '';
+    document.getElementById('main-ucapan').value = '';
+  }
+
+  /* Kirim balasan */
+  function kirimBalasan(parentId) {
+    const box    = document.getElementById('reply-' + parentId);
+    const nama   = box.querySelector('.reply-name-input').value.trim();
+    const ucapan = box.querySelector('.reply-text-input').value.trim();
+
+    if (!nama || !ucapan) {
+      alert('Please fill in your name and reply first.');
+      return;
+    }
+
+    const inisial = nama.charAt(0).toUpperCase();
+    const html = `
+      <div class="reply-item">
+        <div class="reply-avatar">${inisial}</div>
+        <div class="reply-content">
+          <div class="reply-name">${escHtml(nama)}</div>
+          <div class="reply-text">${escHtml(ucapan)}</div>
+        </div>
+      </div>`;
+
+    document.getElementById('replies-' + parentId).insertAdjacentHTML('beforeend', html);
+    box.querySelector('.reply-name-input').value = '';
+    box.querySelector('.reply-text-input').value = '';
+    box.classList.remove('open');
+  }
+
+  /* Escape HTML */
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
